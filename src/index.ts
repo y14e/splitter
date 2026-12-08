@@ -43,9 +43,11 @@ class Splitter {
     this.#isDestroyed = true;
     this.#element.removeAttribute('data-splitter-initialized');
     this.#element.innerHTML = this.#original ?? '';
-    const style = this.#element.style;
-    style.removeProperty('--word-count');
-    style.removeProperty('--char-count');
+
+    for (const granularity of ['word', 'char'] as const) {
+      this.#element.style.removeProperty(`--${granularity}-count`);
+    }
+
     this.#cleanup();
     this.#original = null;
   }
