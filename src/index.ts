@@ -8,6 +8,13 @@ import {
 import { resolveOptions } from './options';
 import type { Granularity, SplitterOptions as Options } from './types';
 
+interface ObjectCtor extends ObjectConstructor {
+  entries<K extends string, V>(o: Partial<Record<K, V>>): [K, V][];
+}
+
+// biome-ignore lint: enhanced type definitions for Object constructor
+declare const Object: ObjectCtor;
+
 export function createSplitter(element: HTMLElement, options: Partial<Options> = {}): () => void {
   if (!(element instanceof HTMLElement)) {
     console.warn('Invalid element');
@@ -103,15 +110,20 @@ class Splitter {
     });
 
     this.#element.replaceChildren(...this.#fragment.childNodes);
-    const { style } = this.#element;
-    style.setProperty('--word-count', `${this.#wordElements.length}`);
-    style.setProperty('--char-count', `${this.#charElements.length}`);
+
+    for (const [prop, value] of Object.entries({
+      char: this.#charElements.length,
+      word: this.#wordElements.length,
+    })) {
+      this.#element.style.setProperty(`--${prop}-count`, `${value}`);
+    }
+
     const whitespaces = this.#element.querySelectorAll<HTMLElement>(
       ':scope > :not([data-word]) [data-char][data-whitespace]',
     );
 
     for (const whitespace of whitespaces) {
-      if (window.getComputedStyle(whitespace).getPropertyValue('display') !== 'inline') {
+      if (getComputedStyle(whitespace).getPropertyValue('display') !== 'inline') {
         whitespace.innerHTML = '&nbsp;';
       }
     }
